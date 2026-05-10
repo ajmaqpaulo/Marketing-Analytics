@@ -1,0 +1,66 @@
+# ─────────────────────────────────────────────────────────────────────────
+# DATA_PARK — Marketing Analytics
+# Gitignore for the full project (Python pipeline + TS/D3 dashboard)
+# ─────────────────────────────────────────────────────────────────────────
+
+# ── Internal planning docs (not for public repo) ────────────────────────
+PLAN.md
+TABLERO/PLAN_TABLERO.md
+
+# ── Claude Code / skills / memory (user-home, but blindando por si acaso) ─
+.claude/
+MEMORY.md
+**/MEMORY.md
+
+# ── Credentials ─────────────────────────────────────────────────────────
+**/.kaggle/
+**/kaggle.json
+.env
+.env.local
+*.pem
+*.key
+
+# ── Python ──────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+.python-version
+.ipynb_checkpoints/
+*.egg-info/
+
+# ── Node / Vite / TypeScript (dashboard) ────────────────────────────────
+node_modules/
+TABLERO/dist/
+TABLERO/.vite/
+*.log
+npm-debug.log*
+
+# ── Data files ──────────────────────────────────────────────────────────
+# RAW: original from Kaggle — re-downloadable via SERVICE/download_data.py
+# Excluded for: (a) Kaggle TOS may restrict redistribution, (b) reproducibility
+DATA/RAW/*.csv
+DATA/RAW/*.png
+
+# STAGING + PROCESSED: ARE committed for portfolio browsing — reviewers can
+# inspect the cleaned/feature-engineered data directly on GitHub without
+# running the notebooks. Files are small (~700 KB combined).
+
+# Run reports — JSON artifacts regenerated on every notebook run (excluded)
+DATA/**/_runs/
+
+# TABLERO/public/*.csv ARE committed — required for the dashboard to render
+
+# ── IDE / OS ────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ── Misc ────────────────────────────────────────────────────────────────
+*.tmp
+*.bak
