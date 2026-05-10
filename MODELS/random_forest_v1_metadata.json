@@ -1,0 +1,83 @@
+{
+  "model_class": "Pipeline(SimpleImputer + RandomForestClassifier)",
+  "sklearn_version": "1.8.0",
+  "trained_at_utc": "2026-05-10T03:00:29.738939+00:00",
+  "feature_names": [
+    "Income",
+    "Kidhome",
+    "Teenhome",
+    "Recency",
+    "MntWines",
+    "MntFruits",
+    "MntMeatProducts",
+    "MntFishProducts",
+    "MntSweetProducts",
+    "MntGoldProds",
+    "NumDealsPurchases",
+    "NumWebPurchases",
+    "NumCatalogPurchases",
+    "NumStorePurchases",
+    "NumWebVisitsMonth",
+    "AcceptedCmp3",
+    "AcceptedCmp4",
+    "AcceptedCmp5",
+    "AcceptedCmp1",
+    "AcceptedCmp2",
+    "Complain",
+    "Age",
+    "Customer_Days",
+    "marital_Divorced",
+    "marital_Married",
+    "marital_Single",
+    "marital_Together",
+    "marital_Widow",
+    "education_2n Cycle",
+    "education_Basic",
+    "education_Graduation",
+    "education_Master",
+    "education_PhD",
+    "MntTotal",
+    "MntRegularProds",
+    "AcceptedCmpOverall",
+    "total_children",
+    "has_partner",
+    "education_level",
+    "acceptance_rate",
+    "pct_web",
+    "pct_store",
+    "pct_catalog",
+    "pct_deals",
+    "rfm_recency",
+    "rfm_frequency",
+    "rfm_monetary",
+    "rfm_score"
+  ],
+  "n_features": 48,
+  "test_metrics": {
+    "roc_auc": 0.9066166493734535,
+    "f1": 0.5142857142857142,
+    "precision": 0.7105263157894737,
+    "recall": 0.40298507462686567,
+    "accuracy": 0.8843537414965986,
+    "confusion_matrix": [
+      [
+        363,
+        11
+      ],
+      [
+        40,
+        27
+      ]
+    ]
+  },
+  "cv_metrics": {
+    "roc_auc_mean": 0.9090186669284291,
+    "roc_auc_std": 0.028169784161249337,
+    "f1_mean": 0.535086873778593,
+    "f1_std": 0.061808943121989424,
+    "precision_mean": 0.73378663003663,
+    "precision_std": 0.04637234694489304,
+    "recall_mean": 0.4250174703004892,
+    "recall_std": 0.07415630365902239
+  }
+}
