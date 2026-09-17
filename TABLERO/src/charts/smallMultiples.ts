@@ -9,6 +9,7 @@ import { spendColorScale } from "../utils/colors";
 import { fmtCurrency, SPEND_LABELS, SEGMENT_LABELS } from "../utils/format";
 import { SEGMENT_ORDER } from "../theme/colors";
 import type { CustomerWithPrediction } from "../data/types";
+import { SEGMENTO_CORTO } from "../i18n/es";
 
 const SPEND_KEYS = [
   "MntWines", "MntFruits", "MntMeatProducts",
@@ -24,6 +25,7 @@ export function renderSmallMultiples(
   container.innerHTML = "";
 
   const grid = document.createElement("div");
+  grid.className = 'small-multiples';
   grid.style.cssText = `
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -97,6 +99,7 @@ function renderMiniBar(
   g.selectAll("rect")
     .data(segData)
     .join("rect")
+    .attr("class", "marcable")
     .attr("x", (d) => xScale(d.segment) ?? 0)
     .attr("y", (d) => yScale(d.value))
     .attr("width", xScale.bandwidth())
@@ -109,8 +112,8 @@ function renderMiniBar(
       select(this).attr("opacity", 1);
       tooltip.show(
         tooltip.html(`${SPEND_LABELS[key]} · ${SEGMENT_LABELS[d.segment] ?? d.segment}`, [
-          ["Avg spend", fmtCurrency(d.value)],
-          ["Customers", String(data.filter((c) => c.customer_segment === d.segment).length)],
+          ["Gasto medio", fmtCurrency(d.value)],
+          ["Clientes", String(data.filter((c) => c.customer_segment === d.segment).length)],
         ]),
         event.clientX, event.clientY,
       );
@@ -131,5 +134,8 @@ function renderMiniBar(
     .style("font-size", "9px")
     .style("fill", "var(--color-text-muted)")
     .style("font-family", "var(--font-body)")
-    .text((d) => d.segment.replace("_value", ""));
+    // Salian como "low / mid / high / top": el nombre crudo del campo
+    // con "_value" recortado. Aqui caben pocas letras, asi que va la
+    // version corta del segmento y no la etiqueta entera.
+    .text((d) => SEGMENTO_CORTO[d.segment] ?? d.segment);
 }

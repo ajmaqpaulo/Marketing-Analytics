@@ -1,3 +1,4 @@
+import { chartWidth } from '../mobile';
 /**
  * Lift chart — LR (blue) and RF (red) overlaid.
  * X: % of customers targeted (0-100)
@@ -9,12 +10,22 @@ import { COLORS } from "../theme/colors";
 import { computeLift } from "../utils/stats";
 import type { CustomerWithPrediction } from "../data/types";
 
-export function renderLiftChart(container: HTMLElement, data: CustomerWithPrediction[]): void {
+/**
+ * @param alto Alto del lienzo. La pagina le pasa el mismo que mide la
+ *   grafica de al lado, para que las dos tarjetas de la fila queden a
+ *   la par: si esta es mas baja, la diferencia sale como un hueco en
+ *   blanco debajo. Por defecto, el alto con el que se dibujaba antes.
+ */
+export function renderLiftChart(
+  container: HTMLElement,
+  data: CustomerWithPrediction[],
+  alto = 280,
+): void {
   container.innerHTML = "";
 
   const margin = { top: 16, right: 24, bottom: 44, left: 48 };
-  const totalW = container.clientWidth || 400;
-  const totalH = 280;
+  const totalW = chartWidth(container, 400);
+  const totalH = alto;
   const width  = totalW - margin.left - margin.right;
   const height = totalH - margin.top - margin.bottom;
 
@@ -55,7 +66,7 @@ export function renderLiftChart(container: HTMLElement, data: CustomerWithPredic
   g.append("text")
     .attr("x", 4).attr("y", yScale(1) - 4)
     .style("font-size", "10px").style("fill", "var(--color-text-muted)")
-    .style("font-family", "var(--font-body)").text("Random baseline");
+    .style("font-family", "var(--font-body)").text("Campaña al azar");
 
   // Vertical guide lines at 10/20/30%
   [10, 20, 30].forEach((pct) => {
@@ -76,6 +87,7 @@ export function renderLiftChart(container: HTMLElement, data: CustomerWithPredic
 
   // LR line
   g.append("path")
+    .attr("class", "marcable")
     .attr("d", lineGen(lrLift))
     .attr("fill", "none")
     .attr("stroke", COLORS.accent)
@@ -84,6 +96,7 @@ export function renderLiftChart(container: HTMLElement, data: CustomerWithPredic
 
   // RF line
   g.append("path")
+    .attr("class", "marcable")
     .attr("d", lineGen(rfLift))
     .attr("fill", "none")
     .attr("stroke", COLORS.brand)
@@ -103,7 +116,7 @@ export function renderLiftChart(container: HTMLElement, data: CustomerWithPredic
     .attr("text-anchor", "middle")
     .style("font-size", "11px").style("fill", "var(--color-text-muted)")
     .style("font-family", "var(--font-body)")
-    .text("% Customers Targeted");
+    .text("% de clientes contactados");
 
   g.append("text")
     .attr("transform", "rotate(-90)")
@@ -111,12 +124,12 @@ export function renderLiftChart(container: HTMLElement, data: CustomerWithPredic
     .attr("text-anchor", "middle")
     .style("font-size", "11px").style("fill", "var(--color-text-muted)")
     .style("font-family", "var(--font-body)")
-    .text("Lift over Random");
+    .text("Mejora sobre el azar");
 
   // Legend
   const leg = svg.append("g").attr("transform", `translate(${margin.left + width - 120},${margin.top + 8})`);
   [{ color: COLORS.brand, dash: "", label: "Random Forest" },
-   { color: COLORS.accent, dash: "6 3", label: "Logistic Reg." }].forEach(({ color, dash, label }, i) => {
+   { color: COLORS.accent, dash: "6 3", label: "Modelo de control" }].forEach(({ color, dash, label }, i) => {
     leg.append("line")
       .attr("x1", 0).attr("y1", i * 16 + 5).attr("x2", 20).attr("y2", i * 16 + 5)
       .attr("stroke", color).attr("stroke-width", 2.5)

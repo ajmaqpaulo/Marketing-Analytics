@@ -1,3 +1,4 @@
+import { chartWidth } from '../mobile';
 /**
  * Campaign performance — horizontal bar chart showing acceptance rate per campaign.
  */
@@ -12,8 +13,10 @@ export function renderCampaignBars(container: HTMLElement, data: CampaignStat[])
   container.innerHTML = "";
 
   const margin = { top: 4, right: 60, bottom: 20, left: 110 };
-  const width  = (container.clientWidth  || 380) - margin.left - margin.right;
-  const height = data.length * 36;
+  const width  = (chartWidth(container, 380)) - margin.left - margin.right;
+  // 36 y padding .3 dejaban barras de 25px y aire de sobra bajo la
+  // grafica. 44 y .12 las suben a 39 y llenan la tarjeta.
+  const height = data.length * 44;
 
   const svg = select(container)
     .append("svg")
@@ -24,7 +27,7 @@ export function renderCampaignBars(container: HTMLElement, data: CampaignStat[])
 
   const xMax = max(data, (d) => d.rate) ?? 0.2;
   const xScale = scaleLinear().domain([0, Math.max(xMax * 1.15, 0.2)]).range([0, width]);
-  const yScale = scaleBand().domain(data.map((d) => d.key)).range([0, height]).padding(0.3);
+  const yScale = scaleBand().domain(data.map((d) => d.key)).range([0, height]).padding(0.12);
 
   // Grid lines
   g.append("g")
@@ -36,10 +39,15 @@ export function renderCampaignBars(container: HTMLElement, data: CampaignStat[])
     .attr("stroke", "var(--color-grid)")
     .attr("stroke-width", 1);
 
-  // Bars
-  const bars = g.selectAll<SVGRectElement, CampaignStat>("rect")
+  // Una fila = un grupo con la barra, su cifra y su nombre, para
+  // que las tres se apaguen juntas al marcar otra.
+  const filas = g.selectAll<SVGGElement, CampaignStat>("g.fila")
     .data(data)
-    .join("rect")
+    .join("g")
+    .attr("class", "fila marcable");
+
+  // Bars
+  const bars = filas.append("rect")
     .attr("x", 0)
     .attr("y", (d) => yScale(d.key) ?? 0)
     .attr("width", (d) => xScale(d.rate))
@@ -54,8 +62,8 @@ export function renderCampaignBars(container: HTMLElement, data: CampaignStat[])
       select(this).attr("fill", d.key === "Response" ? COLORS.brandDark : "#a0aec0");
       tooltip.show(
         tooltip.html(d.label, [
-          ["Acceptance rate", fmtPct1(d.rate)],
-          ["Count", fmtInt(d.count)],
+          ["Tasa de aceptación", fmtPct1(d.rate)],
+          ["Clientes", fmtInt(d.count)],
         ]),
         event.clientX, event.clientY,
       );
@@ -66,9 +74,7 @@ export function renderCampaignBars(container: HTMLElement, data: CampaignStat[])
     });
 
   // Value labels
-  g.selectAll<SVGTextElement, CampaignStat>(".bar-label")
-    .data(data)
-    .join("text")
+  filas.append("text")
     .attr("class", "bar-label")
     .attr("x", (d) => xScale(d.rate) + 6)
     .attr("y", (d) => (yScale(d.key) ?? 0) + yScale.bandwidth() / 2 + 4)
@@ -78,9 +84,7 @@ export function renderCampaignBars(container: HTMLElement, data: CampaignStat[])
     .text((d) => fmtPct1(d.rate));
 
   // Y axis labels
-  g.selectAll<SVGTextElement, CampaignStat>(".y-label")
-    .data(data)
-    .join("text")
+  filas.append("text")
     .attr("class", "y-label")
     .attr("x", -6)
     .attr("y", (d) => (yScale(d.key) ?? 0) + yScale.bandwidth() / 2 + 4)

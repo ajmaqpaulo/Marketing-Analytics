@@ -4,7 +4,32 @@
  */
 
 import { sort, ascending } from "d3";
+import { CAMPANAS } from "../i18n/es";
 import type { Customer, CustomerWithPrediction } from "../data/types";
+
+// ── Canal principal ─────────────────────────────────────────────────────
+
+/**
+ * Por donde compra sobre todo este cliente.
+ *
+ * El dataset guarda tres cuotas -web, tienda, catalogo- y ninguna dice
+ * por si sola por donde contactarlo; la que manda, si. En el conjunto
+ * reparte 1,481 tienda / 592 web / 132 catalogo.
+ *
+ * Devuelve la clave del campo, no la etiqueta: traducir es trabajo de
+ * i18n/es.ts, no de aqui.
+ */
+export type ClaveCanal = "pct_store" | "pct_web" | "pct_catalog";
+
+export function canalPrincipal(d: Customer): ClaveCanal {
+  const cuotas: Array<[ClaveCanal, number]> = [
+    ["pct_store", d.pct_store],
+    ["pct_web", d.pct_web],
+    ["pct_catalog", d.pct_catalog],
+  ];
+  // empate: gana tienda, que es el canal mayoritario del conjunto
+  return cuotas.reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+}
 
 // ── Response rate ───────────────────────────────────────────────────────
 
@@ -34,14 +59,11 @@ export function campaignStats(customers: Customer[]): CampaignStat[] {
     "AcceptedCmp4", "AcceptedCmp5", "Response",
   ] as const;
 
-  const labels: Record<string, string> = {
-    AcceptedCmp1: "Campaign 1",
-    AcceptedCmp2: "Campaign 2",
-    AcceptedCmp3: "Campaign 3",
-    AcceptedCmp4: "Campaign 4",
-    AcceptedCmp5: "Campaign 5",
-    Response:     "Final Campaign",
-  };
+  // Las etiquetas salen de i18n/es.ts. Aqui habia una segunda copia en
+  // ingles y era la que ganaba: las barras de la pagina gerencial
+  // seguian diciendo "Campaign 1" aunque el diccionario ya estuviera
+  // traducido. Dos tablas de lo mismo siempre acaban asi.
+  const labels = CAMPANAS;
 
   return cmpKeys.map((key) => {
     const accepted = customers.filter((c) => (c as any)[key] === 1).length;

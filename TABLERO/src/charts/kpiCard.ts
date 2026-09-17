@@ -8,7 +8,10 @@ export interface KpiConfig {
   value: number;
   format: KpiFormat;
   label: string;
-  icon: string;          // emoji or text icon
+  /** Optional. Left out, the card renders without it — which is what the
+      targeting page does: emoji in a business dashboard reads as
+      decoration, not as data. */
+  icon?: string;
   accentColor: string;   // hex (top border + icon bg)
   accentSoft: string;    // hex (icon background tint)
   trend?: { direction: "up" | "down" | "neutral"; text: string };
@@ -25,7 +28,7 @@ export function renderKpiCard(container: HTMLElement, config: KpiConfig): void {
 
   container.className = "kpi-card";
   container.innerHTML = `
-    <div class="kpi-icon">${icon}</div>
+    ${icon ? `<div class="kpi-icon">${icon}</div>` : ""}
     <div class="kpi-label">${label}</div>
     <div class="kpi-value">${fmtKpi(value, format)}</div>
     ${trend ? `

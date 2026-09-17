@@ -1,3 +1,4 @@
+import { chartWidth } from '../mobile';
 /**
  * Beeswarm chart — predicted response probability, one dot per customer.
  * Uses D3 force simulation to avoid overlapping dots.
@@ -22,7 +23,7 @@ export function renderBeeswarm(
   container.innerHTML = "";
 
   const margin = { top: 8, right: 24, bottom: 48, left: 96 };
-  const totalW = container.clientWidth || 900;
+  const totalW = chartWidth(container, 900);
   const laneH  = 56;
   const height = SEGMENT_ORDER.length * laneH;
   const totalH = height + margin.top + margin.bottom;
@@ -65,7 +66,7 @@ export function renderBeeswarm(
     .style("font-size", "10px")
     .style("fill", "var(--color-text-muted)")
     .style("font-family", "var(--font-body)")
-    .text("Threshold 0.5");
+    .text("Umbral 0.5");
 
   // Lane labels
   SEGMENT_ORDER.forEach((seg) => {
@@ -112,6 +113,7 @@ export function renderBeeswarm(
   g.selectAll<SVGCircleElement, BeeNode>("circle")
     .data(nodes)
     .join("circle")
+    .attr("class", "marcable")
     .attr("cx", (d) => Math.max(0, Math.min(width, d.x)))
     .attr("cy", (d) => {
       const lane = yCenter[d.customer_segment] ?? 0;
@@ -126,13 +128,13 @@ export function renderBeeswarm(
     .on("mousemove", function(event, d) {
       select(this).attr("opacity", 1).attr("r", rScale(d.MntTotal) + 2);
       tooltip.show(
-        tooltip.html(`Customer #${d.record_id}`, [
-          ["RF Probability", fmtProba(d.rf_proba)],
-          ["LR Probability", fmtProba(d.lr_proba)],
-          ["Segment",   SEGMENT_LABELS[d.customer_segment] ?? d.customer_segment],
-          ["Total Spend", fmtCurrency(d.MntTotal)],
-          ["Responded",  d.Response === 1 ? "Yes" : "No"],
-          ["RFM Score",  String(d.rfm_score)],
+        tooltip.html(`Cliente #${d.record_id}`, [
+          ["Probabilidad", fmtProba(d.rf_proba)],
+          ["Probabilidad (control)", fmtProba(d.lr_proba)],
+          ["Segmento",   SEGMENT_LABELS[d.customer_segment] ?? d.customer_segment],
+          ["Gasto total", fmtCurrency(d.MntTotal)],
+          ["Respondió",  d.Response === 1 ? "Sí" : "No"],
+          ["Score RFM",  String(d.rfm_score)],
         ]),
         event.clientX, event.clientY,
       );

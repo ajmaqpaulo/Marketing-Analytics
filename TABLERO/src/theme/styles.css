@@ -664,6 +664,28 @@ body {
   border-top: 1px solid var(--color-border);
 }
 
+/* Filas por página. Va a la izquierda del todo, antes del conteo: se
+   elige primero cuánto se quiere ver y después se lee dónde se está. */
+.pagination-tam {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+.pagination-tam select {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 3px 6px;
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+.pagination-tam select:hover { border-color: var(--color-border-strong); }
+
 .pagination-info {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
@@ -772,4 +794,286 @@ body {
   .main { display: block; }
   #page { padding: 0; }
   .card, .kpi-card, .chart-container { page-break-inside: avoid; }
+}
+
+/* ── KPI sobrio ────────────────────────────────────────────────────────
+   Sin emoji y con la cifra en la tipografia de texto.
+
+   La de display -var(--font-display)- es DM Serif Display, que el
+   archivo carga de Google Fonts ahi arriba. Es una serif editorial:
+   preciosa en un titular y fuera de sitio en una cifra de negocio, que
+   se lee mejor en la misma familia que el resto del tablero.
+
+   tabular-nums es lo que hace que las cuatro cifras queden alineadas
+   entre si: sin eso, cada digito ocupa un ancho distinto.            */
+.kpi-grid--sobrio .kpi-value {
+  font-family: var(--font-body);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  font-size: 2.75rem;
+}
+/* la tarjeta sin icono no necesita reservar su esquina */
+.kpi-grid--sobrio .kpi-label,
+.kpi-grid--sobrio .kpi-value { padding-right: 0; }
+
+
+/* ── El realce al pasar el cursor ──────────────────────────────────────
+   Antes solo cambiaba la sombra, y la sombra de una tarjeta blanca
+   sobre un fondo casi blanco no se ve. Ahora se mueven cuatro cosas a
+   la vez, y las cuatro en la direccion del color que ya tiene la
+   tarjeta -su acento-, para que el realce diga cual es y no solo que
+   hay una debajo del cursor:
+     - sube 3px
+     - la sombra crece de verdad
+     - el borde toma el acento
+     - la franja de arriba pasa de 3 a 5px
+   El acento ya viene puesto en la tarjeta como --kpi-accent.        */
+.kpi-card {
+  transition: box-shadow var(--transition-base),
+              transform   var(--transition-base),
+              border-color var(--transition-base);
+}
+.kpi-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--kpi-accent, var(--color-brand));
+  box-shadow: 0 12px 28px rgba(15, 23, 42, .13),
+              0 2px 6px rgba(15, 23, 42, .08);
+}
+.kpi-card::after { transition: height var(--transition-base); }
+.kpi-card:hover::after { height: 5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kpi-card:hover { transform: none; }
+}
+
+
+/* ── Boton de informacion ──────────────────────────────────────────────
+   Monocromo a proposito: en una pagina donde el color significa algo
+   -banda de riesgo, respondedor, tendencia- un control de color
+   competiria con la lectura del dato.
+
+   Late en bucle porque lo que abre no esta a la vista en ningun otro
+   sitio de la pagina: si el boton no se nota, ese texto se pierde. El
+   latido es un aro que crece y se desvanece detras del icono; el icono
+   no se mueve, para que siga siendo un blanco facil de pulsar.      */
+.info-btn {
+  position: relative;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color .18s ease, border-color .18s ease, background .18s ease;
+}
+.info-btn:hover,
+.info-btn:focus-visible {
+  color: var(--color-text-primary);
+  border-color: var(--color-text-muted);
+  background: var(--color-surface-alt);
+}
+.info-btn svg { width: 17px; height: 17px; position: relative; z-index: 1; }
+.info-btn svg circle,
+.info-btn svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.info-pulso {
+  position: absolute;
+  inset: -1px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  animation: info-latido 2.2s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes info-latido {
+  0%   { transform: scale(1);    opacity: .55; }
+  70%  { transform: scale(1.75); opacity: 0; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+/* una vez usado ya no hace falta llamar la atencion */
+.info-btn:hover .info-pulso { animation: none; opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .info-pulso { animation: none; opacity: .4; }
+}
+
+
+/* ── Modal ─────────────────────────────────────────────────────────────
+   El fondo deja ver la pagina, atenuada: lo que se abre es contexto de
+   lo que hay detras, no otra pantalla.                              */
+.modal-capa[hidden] { display: none; }
+.modal-capa {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(15, 23, 42, .45);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+.modal-capa.abierto { opacity: 1; }
+
+.modal-panel {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 28px 32px 30px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, .28);
+  transform: scale(.96);
+  transition: transform .22s cubic-bezier(.2, .8, .3, 1);
+}
+.modal-capa.abierto .modal-panel { transform: none; }
+
+.modal-cuerpo h2 {
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--color-text-primary);
+  margin-bottom: 10px;
+  padding-right: 32px;
+}
+.modal-cuerpo p {
+  font-size: var(--font-size-base);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+.modal-cuerpo strong { color: var(--color-brand); font-weight: 600; }
+
+.modal-x {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color .18s ease, border-color .18s ease;
+}
+.modal-x:hover { color: var(--color-text-primary); border-color: var(--color-text-muted); }
+.modal-x svg { width: 15px; height: 15px; }
+.modal-x svg path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+/* ── Marcar una parte de una gráfica ───────────────────────────────────
+   Mismo gesto que en la tabla del Plan de Acción: se pulsa una parte y
+   esa queda encendida mientras el resto de su gráfica se apaga. Un clic
+   fuera de cualquier gráfica lo apaga todo.
+
+   El apagado va con `opacity` en el elemento entero -no tocando relleno
+   y trazo por separado- porque así también se apagan las etiquetas que
+   viajan con la parte: en las barras, el nombre y la cifra de cada
+   fila; en el mapa de calor, el porcentaje y el "n=".
+
+   !important es necesario aquí, y no por pereza: D3 escribe la opacidad
+   de cada punto del enjambre como atributo de estilo en línea, y una
+   regla de hoja no le gana.                                          */
+.chart-svg .marcable {
+  transition: opacity .2s ease;
+}
+.chart-svg.con-marcado .marcable:not(.marcada) {
+  opacity: .13 !important;
+}
+.chart-svg.con-marcado .marcable.marcada {
+  opacity: 1 !important;
+}
+
+/* Lo que no es una parte marcable -ejes, rejilla, leyendas, títulos-
+   se atenúa un poco, para que la marcada destaque sin que la gráfica
+   pierda sus referencias. */
+.chart-svg.con-marcado > g > .axis,
+.chart-svg.con-marcado > g > .grid,
+.chart-svg.con-marcado .radar-grid,
+.chart-svg.con-marcado .radar-axis,
+.chart-svg.con-marcado .radar-label,
+.chart-svg.con-marcado .swim-lane-label {
+  opacity: .45;
+  transition: opacity .2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-svg .marcable { transition: none; }
+}
+
+
+/* ── Radar de canales ──────────────────────────────────────────────────
+   Se acota y se centra. Es la unica grafica cuadrada de la pagina: al
+   ocupar todo el ancho de su tarjeta salia tan alta como ancha y
+   arrastraba la fila entera, dejando al mapa de calor de al lado con un
+   palmo de blanco debajo.                                           */
+.radar-svg {
+  max-width: min(360px, 100%);
+  margin: 0 auto;
+}
+
+
+/* ── Canal principal ───────────────────────────────────────────────────
+   Pastilla neutra, sin color propio: el color de esta tabla ya significa
+   segmento y probabilidad. Un tercer color competiria.              */
+.canal-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+
+/* ── Filas marcadas ────────────────────────────────────────────────────
+   Al pulsar una fila queda marcada y el resto se apaga. Se pueden
+   marcar varias: cada clic suma una, y volver a pulsarla la quita. Un
+   clic fuera de la tabla lo apaga todo.
+
+   Apagar el resto -y no solo encender la marcada- es lo que hace que
+   una lista de cincuenta filas se lea: sin eso, marcar cuatro no ayuda
+   a compararlas.
+
+   El apagado va en la fila entera con opacity, no color a color: asi
+   tambien se apagan la pastilla del segmento y la barra de
+   probabilidad, que es lo que de verdad estorba al comparar.       */
+.data-table tbody tr[data-id] {
+  cursor: pointer;
+  transition: opacity .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+/* mientras haya alguna marcada, las demas se apagan */
+.data-table.con-marcadas tbody tr[data-id] { opacity: .32; }
+
+.data-table.con-marcadas tbody tr.fila-marcada,
+.data-table tbody tr.fila-marcada {
+  opacity: 1;
+  background: var(--color-brand-soft, rgba(230, 57, 70, .07));
+  box-shadow: inset 3px 0 0 var(--color-brand);
+}
+
+/* al pasar el cursor por una apagada se deja ver, para poder elegirla */
+.data-table.con-marcadas tbody tr[data-id]:hover { opacity: .7; }
+
+@media (prefers-reduced-motion: reduce) {
+  .data-table tbody tr[data-id] { transition: none; }
 }

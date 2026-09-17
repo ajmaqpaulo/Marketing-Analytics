@@ -1,3 +1,4 @@
+import { chartWidth } from '../mobile';
 /**
  * Income × Total Spend scatter plot with D3 brush.
  * Brush selection fires onBrush callback that drives linked views.
@@ -20,7 +21,7 @@ export function renderScatterBrushable(
   container.innerHTML = "";
 
   const margin = { top: 16, right: 24, bottom: 40, left: 56 };
-  const totalW = container.clientWidth || 800;
+  const totalW = chartWidth(container, 800);
   const totalH = 320;
   const width  = totalW - margin.left - margin.right;
   const height = totalH - margin.top - margin.bottom;
@@ -62,7 +63,7 @@ export function renderScatterBrushable(
     .attr("text-anchor", "middle")
     .style("font-size", "11px").style("fill", "var(--color-text-muted)")
     .style("font-family", "var(--font-body)")
-    .text("Annual Income (€)");
+    .text("Ingreso anual (€)");
 
   g.append("text")
     .attr("transform", "rotate(-90)")
@@ -70,7 +71,7 @@ export function renderScatterBrushable(
     .attr("text-anchor", "middle")
     .style("font-size", "11px").style("fill", "var(--color-text-muted)")
     .style("font-family", "var(--font-body)")
-    .text("Total Spend (€)");
+    .text("Gasto total (€)");
 
   // Dots — draw non-responders first, responders on top
   const sorted = [...data].sort((a, b) => a.Response - b.Response);
@@ -92,10 +93,10 @@ export function renderScatterBrushable(
       select(this).attr("opacity", 1).attr("r", 5);
       tooltip.show(
         tooltip.html(`Customer #${d.record_id}`, [
-          ["Income",   fmtCurrency(d.Income)],
-          ["Spend",    fmtCurrency(d.MntTotal)],
-          ["Response", d.Response === 1 ? "Yes" : "No"],
-          ["Segment",  d.customer_segment],
+          ["Ingreso",   fmtCurrency(d.Income)],
+          ["Gasto",    fmtCurrency(d.MntTotal)],
+          ["Respondió", d.Response === 1 ? "Sí" : "No"],
+          ["Segmento",  d.customer_segment],
           ["RFM",      String(d.rfm_score)],
         ]),
         event.clientX, event.clientY,
@@ -132,8 +133,8 @@ export function renderScatterBrushable(
   const legendG = svg.append("g")
     .attr("transform", `translate(${margin.left + width - 100}, ${margin.top + 4})`);
 
-  [{ color: "rgba(200,200,210,0.8)", label: "No response" },
-   { color: "rgba(230,57,70,0.75)", label: "Responded" }].forEach(({ color, label }, i) => {
+  [{ color: "rgba(200,200,210,0.8)", label: "No respondió" },
+   { color: "rgba(230,57,70,0.75)", label: "Respondió" }].forEach(({ color, label }, i) => {
     legendG.append("circle").attr("cx", 0).attr("cy", i * 18).attr("r", 5).attr("fill", color);
     legendG.append("text").attr("x", 10).attr("y", i * 18 + 4)
       .style("font-size", "11px").style("fill", "var(--color-text-muted)")
@@ -145,5 +146,5 @@ export function renderScatterBrushable(
     .attr("x", 4).attr("y", -4)
     .style("font-size", "10px").style("fill", "var(--color-text-muted)")
     .style("font-family", "var(--font-body)")
-    .text("Drag to filter · Click to reset");
+    .text("Arrastrá para filtrar · clic para volver");
 }

@@ -34,6 +34,11 @@ export const tooltip = {
     if (top < margin) top = margin;
     if (top + th > vh - margin) top = vh - th - margin;
 
+    if (vw <= 640) {
+      left = Math.max(margin, Math.min(left, vw - t.offsetWidth - margin));
+      top = Math.max(margin, top);
+    }
+
     t.style.left = `${left}px`;
     t.style.top  = `${top}px`;
   },

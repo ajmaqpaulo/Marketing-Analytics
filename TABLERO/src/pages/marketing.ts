@@ -6,8 +6,9 @@
 import { renderBeeswarm }       from "../charts/beeswarm";
 import { renderRadarChart }     from "../charts/radarChart";
 import { renderLiftChart }      from "../charts/liftChart";
-import { renderFeatureBars }    from "../charts/featureBars";
+import { renderFeatureBars, altoFeatureBars } from "../charts/featureBars";
 import { renderHeatmap }        from "../charts/heatmap";
+import { habilitarMarcado, escucharClicFueraDeGraficas } from "../charts/marcado";
 import type { CustomerWithPrediction, FeatureImportance } from "../data/types";
 
 export function renderMarketing(
@@ -21,8 +22,8 @@ export function renderMarketing(
 
   // ── Row 1: Beeswarm (full width) ────────────────────────────────────
   const beeCard = makeCard(
-    "Predicted Response Probability",
-    "Each dot = one customer · Y = value tier · X = RF model probability · size = total spend",
+    "Probabilidad de respuesta predicha",
+    "Cada punto es un cliente · vertical: nivel de valor · horizontal: probabilidad · tamaño: gasto total",
   );
   container.appendChild(beeCard.wrapper);
   renderBeeswarm(beeCard.body, filtered);
@@ -33,13 +34,20 @@ export function renderMarketing(
   row2.style.marginTop = "16px";
   container.appendChild(row2);
 
-  const radarCard = makeCard("Channel Mix by Segment", "Average channel preference per customer tier");
+  const radarCard = makeCard("Mezcla de canales por segmento", "Preferencia media de canal en cada nivel de cliente");
   row2.appendChild(radarCard.wrapper);
   renderRadarChart(radarCard.body, filtered);
 
-  const liftCard = makeCard("Lift Chart", "How many times better than a random campaign?");
-  row2.appendChild(liftCard.wrapper);
-  renderLiftChart(liftCard.body, filtered);
+  // El mapa de calor sube aquí, al lado del radar: las dos responden a
+  // "quién es este cliente", así que se leen juntas. La curva de lift
+  // baja a la fila de abajo, con el peso de las variables: esas dos
+  // hablan del modelo, no del cliente.
+  const heatCard = makeCard(
+    "Estudios × ingreso → tasa de respuesta",
+    "¿Qué perfil de cliente acepta más una campaña?",
+  );
+  row2.appendChild(heatCard.wrapper);
+  renderHeatmap(heatCard.body, filtered);
 
   // ── Row 3: Feature importance + Heatmap ─────────────────────────────
   const row3 = document.createElement("div");
@@ -47,25 +55,36 @@ export function renderMarketing(
   row3.style.marginTop = "16px";
   container.appendChild(row3);
 
+  // Las dos de esta fila comparten alto. El numero sale de las barras,
+  // que es la que lo tiene fijado por cuantas variables muestra; la
+  // curva de lift se adapta a ella y no al reves.
+  const VARIABLES = 15;
+  const ALTO_FILA = altoFeatureBars(VARIABLES);
+
   const featCard = makeCard(
-    "Feature Importance (RF)",
-    "Top 15 features by Random Forest mean decrease in impurity",
+    "Peso de cada variable (Random Forest)",
+    `Las ${VARIABLES} variables que más pesan en el modelo`,
   );
   row3.appendChild(featCard.wrapper);
   if (featureImportances.length > 0) {
-    renderFeatureBars(featCard.body, featureImportances, 15);
+    renderFeatureBars(featCard.body, featureImportances, VARIABLES);
   } else {
-    featCard.body.innerHTML = `<div class="chart-empty">Run scripts/precompute_predictions.py to load feature importances</div>`;
+    featCard.body.innerHTML = `<div class="chart-empty">Faltan los pesos del modelo: hay que correr scripts/precompute_predictions.py</div>`;
   }
 
-  const heatCard = makeCard(
-    "Education × Income → Response Rate",
-    "Which customer profile is most likely to accept a campaign?",
-  );
-  row3.appendChild(heatCard.wrapper);
-  renderHeatmap(heatCard.body, filtered);
+  const liftCard = makeCard("Curva de lift", "¿Cuántas veces mejor que una campaña al azar?");
+  row3.appendChild(liftCard.wrapper);
+  renderLiftChart(liftCard.body, filtered, ALTO_FILA);
 
-  // Note: top-50 customer table moved to dedicated "Plan de Acción" page
+  // ── Marcado ──────────────────────────────────────────────────────────
+  // Las cinco se pueden pulsar: la parte marcada queda encendida y el
+  // resto de SU gráfica se apaga. Se enciende al final, cuando ya están
+  // todas dibujadas, y cada una lleva su propio marcado.
+  [beeCard, radarCard, heatCard, featCard, liftCard]
+    .forEach((c) => habilitarMarcado(c.body));
+  escucharClicFueraDeGraficas();
+
+  // Nota: la tabla de los 50 vive en su propia página, "Plan de Acción"
 }
 
 // ── Helper ─────────────────────────────────────────────────────────────

@@ -25,7 +25,7 @@ export class App {
     this.root.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:center;height:100vh;
                   font-family:system-ui;font-size:14px;color:#868e96">
-        Loading dashboard…
+        Cargando el tablero…
       </div>`;
 
     // Load data
@@ -47,6 +47,17 @@ export class App {
 
     this.bindRouter();
     this.render();
+    let viewportWidth = window.innerWidth;
+    let resizeTimer: number | undefined;
+    window.addEventListener('resize', () => {
+      const nextWidth = window.innerWidth;
+      if (nextWidth === viewportWidth) return;
+      const involvesPhone = Math.min(viewportWidth, nextWidth) <= 640;
+      viewportWidth = nextWidth;
+      if (!involvesPhone) return;
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => this.render(), 200);
+    });
   }
 
   private bindRouter(): void {

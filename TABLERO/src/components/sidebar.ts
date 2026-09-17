@@ -12,12 +12,13 @@ export function renderSidebar(
   onChange: (updated: Partial<Filters>) => void,
 ): void {
   container.innerHTML = `
-    <aside class="sidebar">
-      <p class="sidebar-section-title">Filters</p>
+    <button class="sidebar-toggle" type="button" aria-controls="dashboard-filters" aria-expanded="${container.classList.contains('filters-open')}">Filtros</button>
+    <aside class="sidebar" id="dashboard-filters">
+      <p class="sidebar-section-title">Filtros</p>
 
       <!-- Customer Segment -->
       <div class="filter-group">
-        <label class="filter-label">Customer Segment</label>
+        <label class="filter-label">Segmento</label>
         <div class="filter-checkboxes" id="filter-segment">
           ${SEGMENT_ORDER.map((seg) => `
             <label class="filter-checkbox-item">
@@ -31,30 +32,34 @@ export function renderSidebar(
 
       <!-- Has Partner -->
       <div class="filter-group">
-        <label class="filter-label">Partnership Status</label>
+        <label class="filter-label">Pareja</label>
         <select class="filter-select" id="filter-partner">
-          <option value="all"  ${filters.hasPartner === "all"  ? "selected" : ""}>All</option>
-          <option value="yes"  ${filters.hasPartner === "yes"  ? "selected" : ""}>Has partner</option>
-          <option value="no"   ${filters.hasPartner === "no"   ? "selected" : ""}>No partner</option>
+          <option value="all"  ${filters.hasPartner === "all"  ? "selected" : ""}>Todos</option>
+          <option value="yes"  ${filters.hasPartner === "yes"  ? "selected" : ""}>Con pareja</option>
+          <option value="no"   ${filters.hasPartner === "no"   ? "selected" : ""}>Sin pareja</option>
         </select>
       </div>
 
       <!-- Age Group -->
       <div class="filter-group">
-        <label class="filter-label">Age Group</label>
+        <label class="filter-label">Edad</label>
         <select class="filter-select" id="filter-age">
-          <option value="">All ages</option>
+          <option value="">Todas las edades</option>
           ${(["18-29","30-44","45-59","60+"] as const).map((ag) =>
             `<option value="${ag}" ${filters.ageGroups.has(ag) ? "selected" : ""}>${ag}</option>`
           ).join("")}
         </select>
       </div>
 
-      <button class="sidebar-reset" id="sidebar-reset">Reset filters</button>
+      <button class="sidebar-reset" id="sidebar-reset">Limpiar filtros</button>
     </aside>
   `;
 
   // ── Bind events ────────────────────────────────────────────────────
+  container.querySelector('.sidebar-toggle')?.addEventListener('click', (event) => {
+    const open = container.classList.toggle('filters-open');
+    (event.currentTarget as HTMLButtonElement).setAttribute('aria-expanded', String(open));
+  });
 
   // Segment checkboxes
   container.querySelectorAll<HTMLInputElement>("#filter-segment input").forEach((cb) => {

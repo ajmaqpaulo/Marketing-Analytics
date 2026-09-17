@@ -21,7 +21,12 @@ export function renderDonutChart(
   container.innerHTML = "";
 
   const width  = container.clientWidth  || 260;
-  const height = 260;
+  // Bajo este lienzo va ademas la leyenda, unos 40px de HTML, asi que
+  // el alto de la tarjeta es este mas esos 40. El numero esta calibrado
+  // contra la grafica de campanas de al lado: las dos tarjetas tienen
+  // que medir lo mismo o la diferencia sale como blanco bajo la mas
+  // baja. Medido: 262 aqui -> 288 de tarjeta, los mismos que campanas.
+  const height = 262;
   const margin = 20;
   const radius = Math.min(width, height) / 2 - margin;
   const inner  = radius * 0.6;
@@ -54,6 +59,7 @@ export function renderDonutChart(
   const arcs = g.selectAll<SVGPathElement, PieArcDatum<DonutSlice>>("path")
     .data(pie(data))
     .join("path")
+    .attr("class", "marcable")
     .attr("d", (d) => outerArc(d))
     .attr("fill", (d) => segmentColor(d.data.key))
     .attr("opacity", 0.9)
@@ -65,8 +71,8 @@ export function renderDonutChart(
       select(this).attr("d", hoverArc(d)).attr("opacity", 1);
       tooltip.show(
         tooltip.html(SEGMENT_LABELS[d.data.key] ?? d.data.key, [
-          ["Customers", fmtInt(d.data.count)],
-          ["Share",     fmtPct1(d.data.count / total)],
+          ["Clientes", fmtInt(d.data.count)],
+          ["Cuota",     fmtPct1(d.data.count / total)],
         ]),
         event.clientX,
         event.clientY,
@@ -92,7 +98,7 @@ export function renderDonutChart(
     .style("font-family", "var(--font-body)")
     .style("font-size", "11px")
     .style("fill", "var(--color-text-muted)")
-    .text("customers");
+    .text("clientes");
 
   // Legend below
   const legendData = data.filter((d) => d.count > 0);

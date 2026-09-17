@@ -10,7 +10,7 @@ export function renderHeader(container: HTMLElement, currentPage: Page): void {
       <a class="header-brand" href="#executive">
         <div class="header-logo">iF</div>
         <div>
-          <div class="header-title">iFood Marketing Analytics</div>
+          <div class="header-title">Analítica de Marketing · iFood</div>
         </div>
       </a>
 
@@ -29,7 +29,6 @@ export function renderHeader(container: HTMLElement, currentPage: Page): void {
         </a>
       </nav>
 
-      <span class="header-badge">ML v1.0 · 2,205 customers</span>
     </header>
   `;
 }

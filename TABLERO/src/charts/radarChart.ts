@@ -22,10 +22,15 @@ export function renderRadarChart(container: HTMLElement, data: CustomerWithPredi
   const levels = 5;
   const angleSlice = (Math.PI * 2) / CHANNELS.length;
 
+  // `radar-svg` limita su ancho por CSS. El radar es cuadrado, asi que
+  // estirado al ancho de la tarjeta sale tan alto como ancho -544px
+  // medidos- mientras que el mapa de calor de al lado mide 354: esos
+  // 190px de diferencia eran el hueco en blanco bajo el mapa. Acotado,
+  // las dos tarjetas de la fila quedan a la par.
   const svg = select(container)
     .append("svg")
     .attr("viewBox", `0 0 ${size} ${size}`)
-    .attr("class", "chart-svg");
+    .attr("class", "chart-svg radar-svg");
 
   const g = svg.append("g").attr("transform", `translate(${size / 2},${size / 2})`);
 
@@ -86,6 +91,7 @@ export function renderRadarChart(container: HTMLElement, data: CustomerWithPredi
     const pathData = "M " + points.map((p) => p.join(",")).join(" L ");
 
     const poly = g.append("path")
+      .attr("class", "marcable")
       .attr("d", pathData + " Z")
       .attr("fill", segmentColor(seg))
       .attr("fill-opacity", 0.18)
@@ -99,10 +105,10 @@ export function renderRadarChart(container: HTMLElement, data: CustomerWithPredi
         select(this).attr("fill-opacity", 0.4);
         tooltip.show(
           tooltip.html(SEGMENT_LABELS[seg] ?? seg, [
-            ["Web",     fmtPct1(vals[0])],
-            ["Store",   fmtPct1(vals[1])],
-            ["Catalog", fmtPct1(vals[2])],
-            ["Deals",   fmtPct1(vals[3])],
+            [CHANNEL_LABELS["pct_web"],     fmtPct1(vals[0])],
+            [CHANNEL_LABELS["pct_store"],   fmtPct1(vals[1])],
+            [CHANNEL_LABELS["pct_catalog"], fmtPct1(vals[2])],
+            [CHANNEL_LABELS["pct_deals"],   fmtPct1(vals[3])],
           ]),
           event.clientX, event.clientY,
         );

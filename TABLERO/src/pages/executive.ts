@@ -8,6 +8,7 @@ import { renderDonutChart } from "../charts/donutChart";
 import { renderCampaignBars } from "../charts/campaignBars";
 import { renderScatterBrushable } from "../charts/scatterBrushable";
 import { renderSmallMultiples } from "../charts/smallMultiples";
+import { habilitarMarcado, escucharClicFueraDeGraficas } from "../charts/marcado";
 import { segmentStats, campaignStats, sum } from "../utils/stats";
 import { COLORS } from "../theme/colors";
 import { SEGMENT_LABELS } from "../utils/format";
@@ -24,7 +25,9 @@ export function renderExecutive(
   // ── KPI row ──────────────────────────────────────────────────────────
 
   const kpiGrid = document.createElement("div");
-  kpiGrid.className = "kpi-grid";
+  // Mismo diseno sobrio que el Plan de Accion: sin emoji y con la
+  // cifra en la tipografia de texto, no en la serif de display.
+  kpiGrid.className = "kpi-grid kpi-grid--sobrio";
   container.appendChild(kpiGrid);
 
   const totalRevenue = sum(filtered, (d) => d.MntTotal);
@@ -38,35 +41,31 @@ export function renderExecutive(
     {
       value: filtered.length,
       format: "count" as const,
-      label: "Total Customers",
-      icon: "👥",
+      label: "Clientes totales",
       accentColor: COLORS.accent,
       accentSoft: COLORS.accentSoft,
       trend: filtered.length < all.length
-        ? { direction: "down" as const, text: `${all.length - filtered.length} filtered out` }
+        ? { direction: "down" as const, text: `${all.length - filtered.length} fuera del filtro` }
         : undefined,
     },
     {
       value: totalRevenue,
       format: "currency" as const,
-      label: "Total Revenue",
-      icon: "💰",
+      label: "Ingresos totales",
       accentColor: COLORS.success,
       accentSoft: COLORS.successSoft,
     },
     {
       value: respRate,
       format: "pct" as const,
-      label: "Campaign Response",
-      icon: "📣",
+      label: "Respuesta a campañas",
       accentColor: COLORS.brand,
       accentSoft: COLORS.brandSoft,
     },
     {
       value: avgCLV,
       format: "currency" as const,
-      label: "Avg. Customer Value",
-      icon: "⭐",
+      label: "Valor medio por cliente",
       accentColor: COLORS.warning,
       accentSoft: COLORS.warningSoft,
     },
@@ -85,7 +84,7 @@ export function renderExecutive(
   container.appendChild(row2);
 
   // Donut
-  const donutCard = makeChartCard("Customer Segments", "Distribution by value tier");
+  const donutCard = makeChartCard("Segmentos de cliente", "Distribución por nivel de valor");
   row2.appendChild(donutCard.wrapper);
   const segData = segmentStats(filtered);
   renderDonutChart(donutCard.body, segData.map((s) => ({
@@ -95,15 +94,15 @@ export function renderExecutive(
   })));
 
   // Campaign bars
-  const cmpCard = makeChartCard("Campaign Performance", "Acceptance rate by campaign");
+  const cmpCard = makeChartCard("Rendimiento por campaña", "Tasa de aceptación de cada campaña");
   row2.appendChild(cmpCard.wrapper);
   renderCampaignBars(cmpCard.body, campaignStats(filtered));
 
   // ── Row 3: Scatter brush (full width) ───────────────────────────────
 
   const scatterCard = makeChartCard(
-    "Income vs Total Spend",
-    "Drag to filter all charts · Green = responded · Click inside to reset",
+    "Ingreso frente a gasto total",
+    "Arrastrá para filtrar todas las gráficas · en rojo, los que respondieron · clic dentro para volver",
     true,
   );
   container.appendChild(scatterCard.wrapper);
@@ -112,12 +111,23 @@ export function renderExecutive(
   // ── Row 4: Small multiples (full width) ─────────────────────────────
 
   const smCard = makeChartCard(
-    "Spend by Category",
-    "Average spend per customer, grouped by segment",
+    "Gasto por categoría",
+    "Gasto medio por cliente, agrupado por segmento",
     true,
   );
   container.appendChild(smCard.wrapper);
   renderSmallMultiples(smCard.body, filtered);
+
+  // ── Marcado ─────────────────────────────────────────────────
+  // Se pulsa una parte y esa queda encendida mientras el resto de SU
+  // grafica se apaga; un clic fuera lo apaga todo.
+  //
+  // El dispersograma queda fuera a proposito: lleva un brush encima
+  // -se arrastra para filtrar TODAS las graficas de la pagina- y ese
+  // rectangulo invisible se come los clics. Si le pusiera marcado,
+  // romperia el filtro, que hace mucho mas que marcar.
+  [donutCard, cmpCard, smCard].forEach((c) => habilitarMarcado(c.body));
+  escucharClicFueraDeGraficas();
 }
 
 // ── Helper ─────────────────────────────────────────────────────────────

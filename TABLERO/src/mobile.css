@@ -1,0 +1,43 @@
+/* Adaptación para teléfono; los dos diseños de escritorio se conservan. */
+.sidebar-toggle { display: none; }
+.mobile-chart-scroll, .mobile-table-scroll { display: contents; }
+
+@media screen and (max-width: 640px) {
+  .header { height: auto; padding: 12px; gap: 12px; flex-wrap: wrap; }
+  .header-brand { min-width: 0; max-width: 100%; }
+  .header-title { white-space: normal; }
+  .header-nav { width: 100%; margin: 0; overflow-x: auto; }
+  .header-tab { flex: 0 0 auto; min-height: 44px; display: flex; align-items: center; }
+  .main { flex-direction: column; }
+  #sidebar, #page { width: 100%; min-width: 0; max-width: none; }
+  #page { padding: 16px 12px 32px; overflow: visible; }
+  .sidebar-toggle { display: flex; align-items: center; justify-content: space-between; width: calc(100% - 24px); min-height: 44px; margin: 12px; padding: 10px 14px; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); color: var(--color-text-primary); }
+  .sidebar-toggle::after { content: '+'; font-size: 22px; }
+  .sidebar-toggle[aria-expanded='true']::after { content: '−'; }
+  .sidebar { display: none; width: 100%; padding: 4px 16px 16px; border-right: 0; border-bottom: 1px solid var(--color-border); }
+  .filters-open .sidebar { display: flex; }
+  .sidebar-section-title { display: none; }
+  .filter-checkboxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filter-checkbox-item, .sidebar-reset { min-height: 44px; }
+  .filter-checkbox-item input[type='checkbox'] { width: 18px; height: 18px; }
+  .filter-select, .pagination-tam select { min-height: 44px; font-size: 16px; }
+  .kpi-grid, .chart-grid-2, .chart-grid-3 { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .kpi-card, .chart-container, .card { min-width: 0; }
+  .chart-head, .card-header { flex-wrap: wrap; gap: 8px; }
+  .chart-head-left { flex: 1; min-width: 0; }
+  .info-btn { width: 44px; height: 44px; }
+  .small-multiples { grid-template-columns: minmax(0, 1fr) !important; }
+  .mobile-chart-scroll, .mobile-table-scroll { display: block; min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+.mobile-chart-scroll.has-overflow::after { content: 'Desliza para explorar la gráfica ↔'; display: block; position: sticky; left: 0; padding: 4px 12px 10px; font-size: 11px; color: var(--color-text-muted); }
+  .mobile-chart-canvas { min-width: var(--mobile-chart-width, 480px); }
+  .mobile-table-scroll table { min-width: 740px; }
+  .pagination { flex-wrap: wrap; gap: 10px; padding: 12px; }
+  .pagination-tam { flex-wrap: wrap; }
+  .pagination-info { margin: 0; white-space: normal; }
+  .pagination-btn { min-width: 44px; min-height: 44px; }
+  .modal-capa { padding: 12px; }
+  .modal-panel { padding: 22px 18px; max-height: calc(100dvh - 24px); }
+  .modal-x { width: 44px; height: 44px; top: 8px; right: 8px; }
+  .modal-cuerpo h2 { padding-right: 42px; }
+  .chart-tooltip { max-width: calc(100vw - 24px); }
+}

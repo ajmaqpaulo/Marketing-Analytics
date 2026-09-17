@@ -1,3 +1,4 @@
+import { chartWidth } from '../mobile';
 /**
  * Heatmap — education level × income bracket → response rate.
  * Rows: education levels 1-5, Cols: income brackets.
@@ -13,18 +14,18 @@ import { heatmapData } from "../utils/stats";
 import type { CustomerWithPrediction } from "../data/types";
 
 const EDU_LABELS: Record<number, string> = {
-  1: "Basic",
-  2: "2n Cycle",
-  3: "Graduation",
-  4: "Master",
-  5: "PhD",
+  1: "Básico",
+  2: "2º ciclo",
+  3: "Grado",
+  4: "Máster",
+  5: "Doctorado",
 };
 
 const BRACKET_LABELS: Record<string, string> = {
-  low:      "Low",
-  mid_low:  "Mid-Low",
-  mid_high: "Mid-High",
-  high:     "High",
+  low:      "Bajo",
+  mid_low:  "Medio bajo",
+  mid_high: "Medio alto",
+  high:     "Alto",
 };
 
 export function renderHeatmap(container: HTMLElement, data: CustomerWithPrediction[]): void {
@@ -34,7 +35,7 @@ export function renderHeatmap(container: HTMLElement, data: CustomerWithPredicti
   const brackets  = INCOME_BRACKET_ORDER;
 
   const margin = { top: 30, right: 90, bottom: 48, left: 80 };
-  const cellW  = Math.min(72, (container.clientWidth - margin.left - margin.right) / brackets.length);
+  const cellW  = Math.min(72, (chartWidth(container, 480) - margin.left - margin.right) / brackets.length);
   const cellH  = 44;
   const width  = brackets.length * cellW;
   const height = eduLevels.length * cellH;
@@ -85,7 +86,10 @@ export function renderHeatmap(container: HTMLElement, data: CustomerWithPredicti
     const fill = cell.count > 0 ? heatmapScale(cell.responseRate) : "#f8f9fa";
     const textColor = cell.count > 0 ? heatmapTextColor(cell.responseRate) : "var(--color-text-muted)";
 
+    // Solo se puede marcar una celda con datos: encender un "n=0"
+    // no separa nada de nada.
     const cellG = g.append("g")
+      .attr("class", cell.count > 0 ? "marcable" : "")
       .attr("transform", `translate(${x},${y})`)
       .style("cursor", "pointer");
 
@@ -123,8 +127,8 @@ export function renderHeatmap(container: HTMLElement, data: CustomerWithPredicti
         cellG.select("rect").attr("stroke", "var(--color-text-primary)");
         tooltip.show(
           tooltip.html(`${EDU_LABELS[cell.edu] ?? cell.edu} · ${BRACKET_LABELS[cell.bracket] ?? cell.bracket} Income`, [
-            ["Response Rate", fmtPct1(cell.responseRate)],
-            ["Customers",     fmtInt(cell.count)],
+            ["Tasa de respuesta", fmtPct1(cell.responseRate)],
+            ["Clientes",     fmtInt(cell.count)],
           ]),
           event.clientX, event.clientY,
         );
@@ -141,7 +145,7 @@ export function renderHeatmap(container: HTMLElement, data: CustomerWithPredicti
     .attr("text-anchor", "middle")
     .style("font-size", "11px").style("fill", "var(--color-text-muted)")
     .style("font-family", "var(--font-body)")
-    .text("Income Bracket");
+    .text("Tramo de ingreso");
 
   // Colorbar (legend)
   const barW = 80;
@@ -173,5 +177,5 @@ export function renderHeatmap(container: HTMLElement, data: CustomerWithPredicti
   barG.append("text").attr("x", barW / 2).attr("y", -4)
     .attr("text-anchor", "middle")
     .style("font-size", "9px").style("fill", "var(--color-text-muted)")
-    .style("font-family", "var(--font-body)").text("Response Rate");
+    .style("font-family", "var(--font-body)").text("Tasa de respuesta");
 }

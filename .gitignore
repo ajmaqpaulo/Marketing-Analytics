@@ -64,3 +64,6 @@ Thumbs.db
 # ── Misc ────────────────────────────────────────────────────────────────
 *.tmp
 *.bak
+
+# Vinculo local con Vercel
+.vercel/
